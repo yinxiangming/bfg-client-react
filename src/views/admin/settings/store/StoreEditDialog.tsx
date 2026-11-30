@@ -19,6 +19,10 @@ type StoreEditDialogProps = {
   onSave: (data: StorePayload) => Promise<void> | void
 }
 
+type StoreFormData = Omit<Partial<StorePayload>, 'cancellation_reasons'> & {
+  cancellation_reasons?: string
+}
+
 const buildStoreFormSchema = (t: any): FormSchema => ({
   title: t('settings.store.stores.editDialog.title'),
   fields: [
@@ -35,6 +39,13 @@ const buildStoreFormSchema = (t: any): FormSchema => ({
       searchable: true,
       searchParam: 'q'
     },
+    {
+      field: 'cancellation_reasons',
+      label: t('settings.store.stores.editDialog.fields.cancellationReasons'),
+      type: 'textarea',
+      rows: 5,
+      helperText: t('settings.store.stores.editDialog.fields.cancellationReasonsHelp')
+    },
     { field: 'is_active', label: t('settings.store.stores.editDialog.fields.active'), type: 'boolean', defaultValue: true }
   ]
 })
@@ -43,12 +54,15 @@ const StoreEditDialog = ({ open, store, onClose, onSave }: StoreEditDialogProps)
   const t = useTranslations('admin')
   const storeFormSchema = useMemo(() => buildStoreFormSchema(t), [t])
 
-  const initialData: Partial<StorePayload> = store
+  const initialData: StoreFormData = store
     ? {
         name: store.name,
         code: store.code || '',
         description: store.description || '',
         warehouses: store.warehouses?.map(w => w.id) || [],
+        cancellation_reasons: Array.isArray(store.cancellation_reasons)
+          ? store.cancellation_reasons.join('\n')
+          : '',
         is_active: store.is_active
       }
     : {
@@ -56,15 +70,21 @@ const StoreEditDialog = ({ open, store, onClose, onSave }: StoreEditDialogProps)
         code: '',
         description: '',
         warehouses: [],
+        cancellation_reasons: '',
         is_active: true
       }
 
-  const handleSubmit = async (data: Partial<StorePayload>) => {
+  const handleSubmit = async (data: StoreFormData) => {
+    const cancellationReasons = (data.cancellation_reasons || '')
+      .split('\n')
+      .map(reason => reason.trim())
+      .filter((reason, index, rows) => reason && rows.indexOf(reason) === index)
     const payload: StorePayload = {
       name: data.name || '',
       code: data.code || '',
       description: data.description,
       warehouses: data.warehouses,
+      cancellation_reasons: cancellationReasons,
       is_active: Boolean(data.is_active)
     }
     await onSave(payload)

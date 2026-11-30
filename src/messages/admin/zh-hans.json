@@ -3128,6 +3128,8 @@
             "code": "代码",
             "description": "描述",
             "warehouses": "仓库",
+            "cancellationReasons": "订单取消原因",
+            "cancellationReasonsHelp": "每行填写一个员工可复用的原因；系统内置原因仍会保留。",
             "active": "启用"
           }
         }

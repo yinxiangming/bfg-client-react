@@ -3128,6 +3128,8 @@
             "code": "Code",
             "description": "Description",
             "warehouses": "Warehouses",
+            "cancellationReasons": "Order cancellation reasons",
+            "cancellationReasonsHelp": "One reusable staff-facing reason per line. Built-in reasons remain available.",
             "active": "Active"
           }
         }

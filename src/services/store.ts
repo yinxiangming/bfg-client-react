@@ -113,7 +113,7 @@ export interface Store {
   description?: string
   address?: string
   warehouses?: { id: number; name: string }[]
-  settings?: Record<string, any>
+  cancellation_reasons?: string[]
   is_active: boolean
   workspace?: number
   created_at: string
@@ -126,7 +126,7 @@ export interface StorePayload {
   description?: string
   address?: string
   warehouses?: number[]
-  settings?: Record<string, any>
+  cancellation_reasons?: string[]
   is_active: boolean
 }
 
