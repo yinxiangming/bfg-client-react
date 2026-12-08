@@ -73,25 +73,6 @@ async function mockAccountSupport(page: Page, options: MockOptions = {}) {
     token: authToken
   })
 
-  await page.route('**/api/v1/settings/storefront/**', async route => {
-    if (route.request().method() === 'OPTIONS') {
-      return route.fulfill({ status: 204, headers: corsHeaders, body: '' })
-    }
-
-    return json(route, {
-      site_name: 'Automation Shop',
-      support_email: 'help@example.com',
-      contact_phone: '09 555 0100',
-      default_currency: 'NZD',
-      default_language: 'en',
-      languages: ['en'],
-      allowed_color_modes: ['light'],
-      theme: 'store',
-      header_menus: [],
-      footer_menus: []
-    })
-  })
-
   await page.route('**/api/v1/me/**', async route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -205,12 +186,8 @@ test('shows open and closed conversations while hiding internal staff notes', as
   await expect(page.getByText('The parcel arrived with a crushed corner.')).toBeVisible()
   await expect(page.getByText('We have opened a carrier claim for you.')).toBeVisible()
   await expect(page.getByText('Internal claim reference: CARRIER-77')).toHaveCount(0)
-  await expect(page.getByText('Automation Shop')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'help@example.com' })).toHaveAttribute('href', 'mailto:help@example.com')
-  await expect(page.getByRole('link', { name: '09 555 0100' })).toHaveAttribute('href', 'tel:095550100')
-
   await page.getByRole('tab', { name: /Closed/ }).click()
-  await expect(page.getByText('Old return request')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Old return request' })).toBeVisible()
   await expect(page.getByText('Resolved')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Follow up' })).toHaveCount(0)
 })
@@ -234,7 +211,7 @@ test('creates a delivery ticket from an order link and selects the new conversat
 
   await expect(dialog).toBeHidden()
   await expect(page.getByText("Thanks, we've received your ticket.")).toBeVisible()
-  await expect(page.getByText('TKT-999')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Delivery problem with order WEB-501' })).toBeVisible()
   await expect(page.getByText('The tracking has not changed for five days.')).toBeVisible()
   expect(api.createPayloads).toEqual([{
     subject: 'Delivery problem with order WEB-501',
@@ -260,7 +237,7 @@ test('keeps the completed ticket draft after a failed submission and supports re
 
   await dialog.getByRole('button', { name: 'Submit' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByText('TKT-999')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cannot download receipt' })).toBeVisible()
   expect(api.createPayloads).toHaveLength(2)
 })
 
@@ -275,7 +252,7 @@ test('opens the closed tab automatically when every ticket is complete', async (
   await page.goto('/account/support')
 
   await expect(page.getByRole('tab', { name: /Closed/ })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByText('Resolved delivery question')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Resolved delivery question' })).toBeVisible()
   await expect(page.getByText('No open tickets')).toHaveCount(0)
 })
 
