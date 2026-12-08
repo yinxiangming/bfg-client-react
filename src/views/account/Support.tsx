@@ -206,7 +206,7 @@ const Support = () => {
     setSubmitting(true)
 
     try {
-      await meApi.createTicket({
+      const created = await meApi.createTicket({
         subject: draft.subject.trim(),
         description: draft.description.trim(),
         category: draft.category === '' ? undefined : draft.category,
@@ -218,7 +218,11 @@ const Support = () => {
 
       const rows = await loadTickets()
 
-      setSelectedId(rows.find(row => !CLOSED.includes(row.status))?.id ?? null)
+      setSelectedId(
+        typeof created?.id === 'number' && rows.some(row => row.id === created.id)
+          ? created.id
+          : rows.find(row => !CLOSED.includes(row.status))?.id ?? null
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : t('support.failedCreate'))
     } finally {
