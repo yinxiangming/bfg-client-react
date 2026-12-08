@@ -188,7 +188,7 @@ test('shows open and closed conversations while hiding internal staff notes', as
   await expect(page.getByText('Internal claim reference: CARRIER-77')).toHaveCount(0)
   await page.getByRole('tab', { name: /Closed/ }).click()
   await expect(page.getByRole('heading', { name: 'Old return request' })).toBeVisible()
-  await expect(page.getByText('Resolved')).toBeVisible()
+  await expect(page.getByText('Resolved', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Follow up' })).toHaveCount(0)
 })
 
